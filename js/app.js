@@ -200,30 +200,70 @@
     return A.hitoPorId.has(q.get("h")) ? q.get("h") : null;
   }
 
-  /* ---------------- CSV para comentar ---------------- */
-  function descargarCSV() {
-    const celda = v => {
-      const t = String(v ?? "");
-      return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-    };
-    const cab = ["id", "fecha", "fecha_fin", "dia", "hito", "prioridad", "dimension", "lineas", "proyectos_bp",
-      "piezas_desde", "antelacion_semanas", "canales_sugeridos", "confianza", "fuente",
-      "REVISION_se_mantiene (si/no)", "REVISION_prioridad_propuesta", "REVISION_mensaje_clave",
-      "REVISION_antelacion_semanas", "REVISION_canales", "REVISION_comentarios"];
+  d3.select("#f-csv").on("click", descargarExcel);
+
+  /* ---------------- Excel para comentar ---------------- */
+  function descargarExcel() {
+    const col = (titulo, ancho, revision) => ({ titulo, ancho, revision });
+    const columnas = [
+      col("ID", 9), col("Fecha", 11), col("Hasta", 11), col("Día", 10), col("Hito", 46), col("Prioridad", 9),
+      col("Dimensión", 15), col("Líneas estratégicas", 44), col("Proyectos BP", 16), col("Piezas desde", 12),
+      col("Antelación (semanas)", 11), col("Canales sugeridos", 30), col("Confianza de la fecha", 11), col("Fuente", 36),
+      col("¿Se mantiene?", 12, true), col("Prioridad propuesta", 12, true), col("Mensaje clave propuesto", 40, true),
+      col("Antelación propuesta (semanas)", 13, true), col("Canales propuestos", 28, true), col("Comentarios", 40, true),
+    ];
     const filas = A.filtrados().map(h => [
-      h.id, h.fecha, h.fecha_fin, h.dia_semana, h.nombre, h.prioridad, A.NOMBRE_DIMENSION[h.dimension] || h.dimension,
-      h.lineas.map(c => `${c} ${A.lineaPorCodigo.get(c).linea}`).join(" | "),
-      [...new Set(h.lineas.map(c => A.lineaPorCodigo.get(c).proyecto_bp))].join(" | "),
+      h.id, h.fecha, h.fecha_fin || "", h.dia_semana, h.nombre, h.prioridad, A.NOMBRE_DIMENSION[h.dimension] || h.dimension,
+      h.lineas.map(c => `${c} ${A.lineaPorCodigo.get(c).linea}`).join("\n"),
+      [...new Set(h.lineas.map(c => A.lineaPorCodigo.get(c).proyecto_bp))].join("\n"),
       A.inicioPiezas(h) || "", h.antelacion_semanas ?? "", h.canales.map(c => A.NOMBRE_CANAL[c] || c).join(", "),
       h.confianza, h.fuente_url || h.fuente_norma, "", "", "", "", "", "",
     ]);
-    const csv = "﻿" + [cab, ...filas].map(f => f.map(celda).join(";")).join("\r\n") + "\r\n";
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "hitos2027_subddhh_revision.csv" });
+    const instrucciones = [
+      ["Hitos 2027 · Subsecretaría de DDHH y Construcción de Paz · revisión"],
+      [""],
+      ["1. En la hoja «Hitos» cada fila es una fecha. Las columnas en amarillo son para tus comentarios."],
+      ["2. «¿Se mantiene?» y «Prioridad propuesta» tienen lista desplegable. Deja vacío lo que no cambies."],
+      ["3. Prioridades: A = fechas ancla (las grandes del año, con campaña propia) · B = fechas de línea · C = fechas de contexto."],
+      ["4. «Piezas desde» es la fecha sugerida para empezar a publicar; sale de la antelación de cada prioridad."],
+      ["5. Cuando termines, devuelve el archivo con tus comentarios."],
+      [""],
+      [`Descargado el ${new Date().toLocaleDateString("es-CO")} con ${filas.length} hitos${location.hash.length > 1 ? " (con filtros activos)" : ""}.`],
+      [`Enlace: ${location.href}`],
+    ];
+    const blob = XLSXMin.libro([
+      { nombre: "Hitos", columnas, filas, tabla: true,
+        validaciones: [{ columna: 14, opciones: ["Sí", "No", "Con cambios"] }, { columna: 15, opciones: ["A", "B", "C"] }] },
+      { nombre: "Cómo usar", columnas: [col("", 110)], filas: instrucciones, tabla: false },
+    ]);
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: "hitos2027_subddhh_revision.xlsx" });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  d3.select("#f-csv").on("click", descargarCSV);
+
+  /* ---------------- Bienvenida ---------------- */
+  const bienvenida = document.getElementById("bienvenida");
+  const CLAVE_BV = "hitos2027-bienvenida";
+  function abrirBienvenida() { if (bienvenida.showModal && !bienvenida.open) bienvenida.showModal(); }
+  function cerrarBienvenida() {
+    if (bienvenida.open) bienvenida.close();
+    try { localStorage.setItem(CLAVE_BV, "1"); } catch (e) { /* sin almacenamiento: vuelve a salir la próxima vez */ }
+  }
+  d3.select("#cerrar-bienvenida").on("click", cerrarBienvenida);
+  d3.select("#abrir-bienvenida").on("click", abrirBienvenida);
+  bienvenida.addEventListener("click", ev => { if (ev.target === bienvenida) cerrarBienvenida(); }); // clic en el fondo
+  bienvenida.addEventListener("cancel", () => { try { localStorage.setItem(CLAVE_BV, "1"); } catch (e) { } });
+  let vista = false;
+  try { vista = localStorage.getItem(CLAVE_BV) === "1"; } catch (e) { }
+
+  /* ---------------- Volver arriba ---------------- */
+  const arriba = d3.select("#arriba").on("click", () => {
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  const revisarArriba = () => arriba.classed("visible", window.scrollY > 700);
+  window.addEventListener("scroll", revisarArriba, { passive: true });
+  revisarArriba();
 
   /* ---------------- Ciclo ---------------- */
   function dibujar() {
@@ -244,6 +284,7 @@
   const inicial = leerHash();
   dibujar();
   if (inicial) A.abrirFicha(inicial);
+  if (!vista) abrirBienvenida();
 
   let ancho = window.innerWidth;
   let rz;

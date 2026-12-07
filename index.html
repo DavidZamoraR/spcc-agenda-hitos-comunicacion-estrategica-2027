@@ -25,6 +25,7 @@
   <header class="cabecera">
     <img class="logo-opdc" src="img/opdc.png" alt="Observatorio de Paz, Derechos Humanos y Cultura Ciudadana">
     <span class="rotulo-borrador">Documento de trabajo · borrador para validación</span>
+    <button type="button" class="boton boton-ayuda" id="abrir-bienvenida">¿Cómo leerlo?</button>
     <img class="logo-cali" src="img/cali.png" alt="Cali somos todos">
   </header>
 
@@ -33,6 +34,14 @@
       <p class="antetitulo">hitos 2027 · comunicación estratégica</p>
       <h1>Subsecretaría de <span class="degradado">Derechos Humanos</span> y Construcción de Paz</h1>
       <p class="bajada">Fechas para planear la comunicación de 2027 de las <span id="n-lineas"></span> líneas estratégicas de la Subsecretaría. Es un borrador para revisar con Comunicación Estratégica y cada fecha enlaza su fuente.</p>
+      <div class="franja-categorias" aria-label="Prioridades de los hitos">
+        <p class="antetitulo">tres prioridades</p>
+        <ul class="categorias">
+          <li><span class="prio prio-A">A</span><span><b>Fechas ancla:</b> las grandes del año, con campaña propia.</span></li>
+          <li><span class="prio prio-B">B</span><span><b>Fechas de línea:</b> importantes para algunas líneas.</span></li>
+          <li><span class="prio prio-C">C</span><span><b>Fechas de contexto:</b> para tener en el radar.</span></li>
+        </ul>
+      </div>
       <p class="contexto">2027 es año electoral y el último del Plan de Desarrollo: la Ley de Garantías rige del 30 de junio al 31 de octubre (elecciones locales) y en noviembre y diciembre hay empalme.</p>
     </section>
 
@@ -55,7 +64,7 @@
           <span id="f-contador" aria-live="polite"></span>
           <button type="button" class="boton" id="f-plegar" aria-expanded="false" aria-controls="filtros">Filtros ▾</button>
           <button type="button" id="f-limpiar">Limpiar filtros</button>
-          <button type="button" class="boton" id="f-csv" title="Descarga los hitos filtrados con columnas vacías para comentar">CSV para comentar</button>
+          <button type="button" class="boton" id="f-csv" title="Descarga en Excel los hitos filtrados, con columnas vacías para comentar">Excel para comentar</button>
         </div>
       </div>
 
@@ -101,6 +110,27 @@
   </aside>
   <div id="tooltip" role="status"></div>
 
+  <dialog class="bienvenida" id="bienvenida" aria-labelledby="bienvenida-titulo">
+    <div class="bv-foto" role="img" aria-label="Foto de archivo de la Secretaría de Paz y Cultura Ciudadana"></div>
+    <div class="bv-cuerpo">
+      <p class="antetitulo">hitos 2027 · borrador</p>
+      <h2 id="bienvenida-titulo">Las fechas de 2027 de la Subsecretaría de DDHH, en un solo lugar</h2>
+      <p>Cada hito es una fecha que vale la pena comunicar. Tienen tres prioridades:</p>
+      <ul class="categorias">
+          <li><span class="prio prio-A">A</span><span><b>Fechas ancla:</b> las grandes del año, con campaña propia.</span></li>
+          <li><span class="prio prio-B">B</span><span><b>Fechas de línea:</b> importantes para algunas líneas.</span></li>
+          <li><span class="prio prio-C">C</span><span><b>Fechas de contexto:</b> para tener en el radar.</span></li>
+        </ul>
+      <p class="suave bv-nota">Al abrir se ven A y B. Las C se activan en el filtro <b>Prioridad</b>. Toca cualquier hito para ver su ficha, y usa «Excel para comentar» para devolver tus ajustes.</p>
+      <div class="bv-pie">
+        <img src="img/todos.webp" alt="Todos y todas contamos" width="210" height="47">
+        <button type="button" class="boton-principal" id="cerrar-bienvenida">Entendido, ver los hitos</button>
+      </div>
+    </div>
+  </dialog>
+
+  <button type="button" class="arriba" id="arriba" aria-label="Volver al inicio">↑ <span>Inicio</span></button>
+
   <footer class="pie">
     <div class="pie-texto">
       <p><b>Borrador de trabajo.</b> No es una publicación oficial de la Alcaldía de Santiago de Cali.</p>
@@ -113,6 +143,7 @@
   <script src="datos/agenda.js"></script>
   <script src="js/comun.js"></script>
   <script src="js/vistas.js"></script>
+  <script src="js/xlsx.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

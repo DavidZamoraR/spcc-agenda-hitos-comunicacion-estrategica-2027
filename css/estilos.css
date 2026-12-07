@@ -288,7 +288,8 @@ input[type="search"] { width: 200px; }
   body { font-size: 15px; }
   .cabecera { flex-wrap: wrap; justify-content: space-between; padding-top: max(14px, env(safe-area-inset-top)); }
   .logo-opdc, .logo-cali { height: 34px; }
-  .rotulo-borrador { order: 3; width: 100%; font-size: 10px; }
+  .rotulo-borrador { order: 3; flex: 1 1 190px; min-width: 0; font-size: 10px; }
+  .cabecera .boton-ayuda { order: 4; }
   .portada { padding-top: 40px; }
   .portada, .bloque { padding-top: 40px; }
   .kpis { grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
@@ -368,3 +369,61 @@ input[type="search"] { width: 200px; }
   #f-contador { width: 100%; }
   .filtro-estado .boton, #f-limpiar { flex: 1 1 auto; }
 }
+
+/* ---------- Tres prioridades (portada y bienvenida) ---------- */
+.franja-categorias { margin-top: 28px; max-width: 900px; }
+.franja-categorias .antetitulo { margin-bottom: 10px; font-size: 12px; }
+.categorias { list-style: none; display: grid; gap: 10px; }
+.categorias li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; font-size: 16px; line-height: 1.35; }
+.categorias li b { font-weight: 700; color: var(--texto); }
+.categorias .prio { height: 28px; min-width: 30px; font-size: 14px; }
+.franja-categorias .categorias { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.franja-categorias .categorias li { align-items: start; color: var(--texto-suave); font-size: 15px; }
+@media (max-width: 900px) { .franja-categorias .categorias { grid-template-columns: 1fr; gap: 10px; } }
+
+/* ---------- Bienvenida ---------- */
+.boton-ayuda { white-space: nowrap; }
+
+.bienvenida {
+  border: 1px solid var(--linea); border-radius: 18px; padding: 0; width: min(560px, calc(100% - 28px)); max-height: calc(100dvh - 28px);
+  background: var(--fondo-2); color: var(--texto); overflow: auto; margin: auto;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.bienvenida::backdrop { background: rgba(3, 9, 24, 0.78); backdrop-filter: blur(3px); }
+.bv-foto {
+  height: 150px; background: linear-gradient(180deg, rgba(11, 26, 61, 0) 40%, var(--fondo-2) 100%), url("../img/sismo.webp") center 35% / cover no-repeat;
+}
+.bv-cuerpo { padding: 4px 28px 24px; }
+.bienvenida h2 { font-size: clamp(22px, 4.6vw, 28px); margin-bottom: 12px; }
+.bienvenida > .bv-cuerpo > p { color: var(--texto-suave); font-size: 15px; margin-bottom: 14px; }
+.bienvenida .categorias { margin-bottom: 16px; }
+.bienvenida .categorias li { color: var(--texto-suave); }
+.bv-nota { font-size: 13px !important; border-top: 1px dashed var(--linea); padding-top: 12px; }
+.bv-nota b { color: var(--texto); }
+.bv-pie { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+.bv-pie img { width: 190px; height: auto; }
+.boton-principal {
+  background: var(--amarillo); color: var(--fondo); border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 700;
+  font-size: 15px; cursor: pointer; min-height: 44px;
+}
+.boton-principal:hover { background: var(--amarillo-suave); }
+.boton-principal:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .bv-foto { height: 110px; }
+  .bv-cuerpo { padding: 0 18px 18px; }
+  .bv-pie { flex-direction: column-reverse; align-items: stretch; }
+  .bv-pie img { align-self: center; width: 170px; }
+  .cabecera .boton-ayuda { padding: 6px 10px; font-size: 12px; }
+}
+
+/* ---------- Volver arriba ---------- */
+.arriba {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30;
+  display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; min-height: 44px; border-radius: 999px; cursor: pointer;
+  background: var(--amarillo); color: var(--fondo); border: 0; font-family: var(--mono); font-size: 13px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+.arriba.visible { opacity: 1; transform: none; pointer-events: auto; }
+.arriba:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+@media (max-width: 720px) { .arriba span { display: none; } .arriba { width: 48px; justify-content: center; padding: 0; } }
