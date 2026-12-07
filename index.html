@@ -6,6 +6,17 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Borrador de trabajo: hitos 2027 de la Subsecretaría de Derechos Humanos y Construcción de Paz.">
   <title>Hitos 2027 · Subsecretaría de DDHH y Construcción de Paz</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07142e">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Hitos 2027 · Subsecretaría de DDHH y Construcción de Paz">
+  <meta property="og:description" content="Borrador para revisar con Comunicación Estratégica: 84 fechas de 2027 en las 15 líneas de la Subsecretaría.">
+  <meta property="og:url" content="https://davidzamorar.github.io/spcc-agenda-hitos-comunicacion-estrategica-2027/">
+  <meta property="og:image" content="https://davidzamorar.github.io/spcc-agenda-hitos-comunicacion-estrategica-2027/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -44,13 +55,14 @@
           <span id="f-contador" aria-live="polite"></span>
           <button type="button" class="boton" id="f-plegar" aria-expanded="false" aria-controls="filtros">Filtros ▾</button>
           <button type="button" id="f-limpiar">Limpiar filtros</button>
+          <button type="button" class="boton" id="f-csv" title="Descarga los hitos filtrados con columnas vacías para comentar">CSV para comentar</button>
         </div>
       </div>
 
       <section class="bloque" aria-labelledby="t-cal">
         <p class="antetitulo">calendario</p>
         <h2 id="t-cal">Calendario</h2>
-        <p class="etiqueta-grafico"><span class="solo-escritorio">Pasa el cursor sobre un día para ver sus hitos.</span><span class="solo-movil">Toca un día para ver sus hitos.</span> Al abrir un hito se marcan las semanas de preparación de piezas.</p>
+        <p class="etiqueta-grafico"><span class="solo-escritorio">Pasa el cursor sobre un día para ver sus hitos.</span><span class="solo-movil">Toca un hito para abrir su ficha.</span> Al abrir un hito se marcan las semanas de preparación de piezas.</p>
         <div class="leyenda" id="leyenda-cal"></div>
         <div class="calendario" id="calendario"></div>
       </section>
@@ -66,7 +78,7 @@
       <section class="bloque" aria-labelledby="t-red">
         <p class="antetitulo">proyectos de inversión</p>
         <h2 id="t-red">Proyectos, líneas y hitos</h2>
-        <p class="etiqueta-grafico"><span class="solo-escritorio">Pasa el cursor sobre un proyecto, una línea o un hito para ver sus conexiones. Un clic en el proyecto o la línea filtra el tablero.</span><span class="solo-movil">Toca una línea para filtrar el tablero. En el computador también se ven los hitos.</span></p>
+        <p class="etiqueta-grafico"><span class="solo-escritorio">Pasa el cursor sobre un proyecto, una línea o un hito para ver sus conexiones. Un clic en el proyecto o la línea filtra el tablero.</span><span class="solo-movil">Toca una línea para ver sus hitos.</span></p>
         <div class="grafico" id="red"></div>
       </section>
 
@@ -90,7 +102,6 @@
   <div id="tooltip" role="status"></div>
 
   <footer class="pie">
-    <img class="pie-decoracion" src="img/footer.png" alt="">
     <div class="pie-texto">
       <p><b>Borrador de trabajo.</b> No es una publicación oficial de la Alcaldía de Santiago de Cali.</p>
       <p>Las fechas salen del calendario de días internacionales de la ONU, de normas nacionales y distritales y de publicaciones de la Alcaldía, y cada hito enlaza su fuente. Los proyectos de inversión salen de la <span id="pie-fuente-bp"></span>. Las fechas rayadas son estimaciones que faltan por confirmar.</p>

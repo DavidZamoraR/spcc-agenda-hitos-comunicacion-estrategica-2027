@@ -219,7 +219,7 @@ input[type="search"] { width: 200px; }
 /* Ficha */
 .ficha {
   position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 40;
-  background: rgba(9, 24, 56, 0.97); border-left: 1px solid var(--linea);
+  background: #091838; border-left: 1px solid var(--linea);
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
   transform: translateX(105%); transition: transform 0.3s ease; overflow-y: auto;
   padding: 26px 24px 40px;
@@ -313,4 +313,58 @@ input[type="search"] { width: 200px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .ficha, #tooltip { transition: none; }
+}
+
+/* ---------- Agenda en lista y acordeón (pantallas angostas) ---------- */
+.calendario.modo-agenda { display: block; }
+.agenda-mes { border-top: 1px dashed var(--linea); padding: 14px 0 6px; }
+.agenda-mes h3 { font-family: var(--mono); font-weight: normal; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); display: flex; justify-content: space-between; margin-bottom: 6px; }
+.agenda-mes h3 b { color: var(--amarillo-suave); font-weight: normal; }
+.agenda-contexto { font-family: var(--mono); font-size: 11px; color: var(--texto-suave); border-left: 3px solid var(--coral); padding-left: 8px; margin-bottom: 8px; }
+.agenda-mes ul, .acordeon ul { list-style: none; }
+.agenda-item {
+  width: 100%; display: grid; grid-template-columns: 52px 28px 1fr; gap: 8px; align-items: start; text-align: left;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid transparent; border-radius: 10px; padding: 10px; margin-bottom: 6px; cursor: pointer;
+  min-height: 44px;
+}
+.agenda-item:hover, .agenda-item.activo { border-color: var(--amarillo); }
+.ag-fecha { font-family: var(--mono); font-size: 18px; line-height: 1.1; color: var(--texto); }
+.ag-fecha small { display: block; font-size: 10px; color: var(--texto-suave); text-transform: uppercase; margin-top: 2px; }
+.ag-nombre { font-size: 14px; line-height: 1.35; }
+.ag-nombre small { display: block; font-family: var(--mono); font-size: 10px; color: var(--texto-suave); margin-top: 3px; }
+.ag-nombre.estimada { text-decoration: underline dashed rgba(255, 255, 255, 0.35); text-underline-offset: 3px; }
+.vacio-mes { font-size: 13px; color: var(--texto-suave); padding: 4px 0 8px; }
+
+.acordeon { display: flex; flex-direction: column; gap: 18px; }
+.ac-bp { background: rgba(27, 66, 145, 0.30); border: 1px solid var(--linea); border-radius: 14px; padding: 14px 12px 6px; }
+.ac-bp h3 { font-size: 17px; margin-bottom: 4px; }
+.ac-bp h3 span { display: block; font-family: var(--mono); font-weight: normal; font-size: 11px; color: var(--amarillo); letter-spacing: 0.04em; }
+.ac-programa { font-size: 12px; color: var(--texto-suave); margin-bottom: 10px; }
+.acordeon details { border-top: 1px dashed var(--linea); }
+.acordeon summary {
+  list-style: none; cursor: pointer; display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center;
+  padding: 12px 2px; min-height: 44px;
+}
+.acordeon summary::-webkit-details-marker { display: none; }
+.acordeon summary code { font-family: var(--mono); font-size: 12px; color: var(--amarillo-suave); }
+.ac-nombre { font-size: 14px; line-height: 1.3; }
+.ac-cuenta { font-family: var(--mono); font-size: 12px; color: var(--texto-suave); display: inline-flex; gap: 6px; align-items: center; }
+.ac-cuenta::after { content: "▾"; color: var(--texto-suave); transition: transform 0.2s; }
+.acordeon details[open] .ac-cuenta::after { transform: rotate(180deg); }
+.ac-cuenta .prio { font-style: normal; font-size: 10px; height: 18px; }
+.acordeon details ul { padding-bottom: 8px; }
+.acordeon .agenda-item { grid-template-columns: 52px 28px 1fr; }
+.acordeon .ag-fecha { font-size: 13px; }
+
+/* Ficha: compartir */
+.f-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.f-acciones .suave { font-size: 12px; word-break: break-all; }
+
+/* Pie sin foto */
+.pie-texto { border-top: 3px solid var(--amarillo); }
+
+@media (max-width: 720px) {
+  .filtro-estado { flex-wrap: wrap; gap: 8px; }
+  #f-contador { width: 100%; }
+  .filtro-estado .boton, #f-limpiar { flex: 1 1 auto; }
 }

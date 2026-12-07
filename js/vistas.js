@@ -59,6 +59,11 @@
 
   function calendario() {
     const hitos = A.filtrados();
+    const cont0 = d3.select("#calendario");
+    const angosto = cont0.node().clientWidth < 560;
+    d3.select("#leyenda-cal").style("display", angosto ? "none" : null);
+    if (angosto) return agenda(hitos);
+    cont0.classed("modo-agenda", false).selectAll(".agenda-mes").remove();
     const sel = estado.seleccion ? A.hitoPorId.get(estado.seleccion) : null;
     const prepIni = sel ? A.inicioPiezas(sel) : null;
     const meses = d3.range(12).map(m => {
@@ -150,6 +155,49 @@
     });
   }
 
+  /* ---------------- Agenda en lista (celular) ---------------- */
+  const DIAS_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  function agenda(hitos) {
+    const cont = d3.select("#calendario").classed("modo-agenda", true);
+    cont.selectAll(".mes").remove();
+    const meses = d3.range(12).map(m => {
+      const mm = String(m + 1).padStart(2, "0");
+      const ini = `2027-${mm}-01`, fin = `2027-${mm}-31`;
+      return {
+        m,
+        hitos: hitos.filter(h => !h.franja && h.fecha.slice(5, 7) === mm),
+        contexto: D.franjas.filter(f => f.tipo !== "escolar" || f.id).filter(f => f.inicio <= fin && f.fin >= ini)
+          .map(f => `${f.tipo === "electoral" ? "Ley de Garantías" : f.tipo === "empalme" ? "Empalme" : "Receso escolar"}: ${A.fechaCorta(f.inicio)} a ${A.fechaCorta(f.fin)}`),
+      };
+    });
+    const mes = cont.selectAll(".agenda-mes").data(meses, d => d.m).join(enter => {
+      const e = enter.append("section").attr("class", "agenda-mes");
+      e.append("h3");
+      e.append("p").attr("class", "agenda-contexto");
+      e.append("ul");
+      return e;
+    });
+    mes.select("h3").html(d => `${A.MESES[d.m]} <b>${d.hitos.length || ""}</b>`);
+    mes.select(".agenda-contexto").style("display", d => d.contexto.length ? null : "none").text(d => d.contexto.join(" · "));
+    mes.select("ul").each(function (d) {
+      const ul = d3.select(this);
+      ul.selectAll("li.vacio-mes").data(d.hitos.length ? [] : [0]).join("li").attr("class", "vacio-mes").text("Sin hitos con los filtros activos");
+      ul.selectAll("li.ag").data(d.hitos, h => h.id).join(enter => {
+        const li = enter.append("li").attr("class", "ag");
+        li.append("button").attr("type", "button").attr("class", "agenda-item");
+        return li;
+      }).select("button")
+        .classed("activo", h => h.id === estado.seleccion)
+        .html(h => {
+          const f = A.aFecha(h.fecha);
+          const finTxt = h.fecha_fin ? `<small>al ${A.fechaCorta(h.fecha_fin)}</small>` : `<small>${DIAS_CORTOS[f.getDay()]}</small>`;
+          return `<span class="ag-fecha">${f.getDate()}${finTxt}</span><span class="prio prio-${h.prioridad}">${h.prioridad}</span>` +
+            `<span class="ag-nombre${h.confianza === "baja" ? " estimada" : ""}">${esc(h.nombre)}<small>${h.lineas.join(" ")}${h.confianza === "baja" ? " · fecha estimada" : ""}</small></span>`;
+        })
+        .on("click", (ev, h) => A.abrirFicha(h.id));
+    });
+  }
+
   function tipDia(d) {
     const extra = [d.festivo ? `Festivo: ${esc(d.festivo)}` : "", ...d.franjas.map(f => esc(f.nombre))].filter(Boolean);
     return `<b>${A.fechaLarga(d.s)}</b>${extra.map(e => `<div>${e}</div>`).join("")}${d.hitos.length ? listaTip(d.hitos) : (extra.length ? "" : "<div>Sin hitos con los filtros activos</div>")}`;
@@ -167,6 +215,8 @@
     const cont = d3.select("#red");
     const W = Math.max(300, cont.node().clientWidth);
     const movil = W < 720;
+    if (movil) return acordeon(cont);
+    cont.selectAll(".acordeon").remove();
     const lineas = lineasOrdenadas();
     const hitos = movil ? [] : A.filtrados().filter(h => h.lineas.length);
     const rowH = hitos.length > 70 ? 13 : 17;
@@ -318,6 +368,53 @@
     } else svg.selectAll("text.vacio-red").remove();
   }
 
+  /* ---------------- Acordeón proyecto › línea › hitos (celular) ---------------- */
+  const abiertas = new Set();
+  function acordeon(cont) {
+    cont.selectAll("svg").remove();
+    const hitos = A.filtrados();
+    const raiz = cont.selectAll("div.acordeon").data([0]).join("div").attr("class", "acordeon");
+    const bloques = ORDEN_BP.map(bp => ({
+      bp, p: A.proyectoPorCodigo.get(bp),
+      lineas: D.lineas.filter(l => l.proyecto_bp === bp).map(l => ({ l, hs: hitos.filter(h => h.lineas.includes(l.codigo)) })),
+    }));
+    const b = raiz.selectAll("section.ac-bp").data(bloques, d => d.bp).join(enter => {
+      const e = enter.append("section").attr("class", "ac-bp");
+      e.append("h3");
+      e.append("p").attr("class", "ac-programa");
+      e.append("div").attr("class", "ac-lineas");
+      return e;
+    });
+    b.select("h3").html(d => `<span>${d.bp}</span>${esc(CORTO_BP[d.bp])}`);
+    b.select(".ac-programa").text(d => `${d.p.programa} · ${d.p.productos_mga.map(x => x.replace(/^\d+\s+/, "")).join(" · ")}`);
+    b.select(".ac-lineas").each(function (d) {
+      const det = d3.select(this).selectAll("details").data(d.lineas, x => x.l.codigo).join(enter => {
+        const e = enter.append("details");
+        e.append("summary");
+        e.append("ul");
+        e.on("toggle", function (ev, x) { this.open ? abiertas.add(x.l.codigo) : abiertas.delete(x.l.codigo); });
+        return e;
+      });
+      det.property("open", x => abiertas.has(x.l.codigo));
+      det.select("summary").html(x => {
+        const nA = x.hs.filter(h => h.prioridad === "A").length;
+        return `<code>${x.l.codigo}</code><span class="ac-nombre">${esc(x.l.linea)}</span>` +
+          `<span class="ac-cuenta">${x.hs.length}${nA ? ` <i class="prio prio-A">${nA} A</i>` : ""}</span>`;
+      });
+      det.select("ul").each(function (x) {
+        const ul = d3.select(this);
+        ul.selectAll("li.vacio-mes").data(x.hs.length ? [] : [0]).join("li").attr("class", "vacio-mes").text("Sin hitos con los filtros activos");
+        ul.selectAll("li.ag").data(x.hs, h => h.id).join(enter => {
+          const li = enter.append("li").attr("class", "ag");
+          li.append("button").attr("type", "button").attr("class", "agenda-item");
+          return li;
+        }).select("button")
+          .html(h => `<span class="ag-fecha">${A.fechaCorta(h.fecha)}</span><span class="prio prio-${h.prioridad}">${h.prioridad}</span><span class="ag-nombre">${esc(h.nombre)}</span>`)
+          .on("click", (ev, h) => A.abrirFicha(h.id));
+      });
+    });
+  }
+
   /* ---------------- Matriz línea × mes ---------------- */
   function leyendaMatriz() {
     const sw = (c, t) => `<span class="it"><svg width="16" height="16"><rect width="16" height="16" rx="3" fill="${c}"/></svg>${t}</span>`;
@@ -389,7 +486,11 @@
         .attr("aria-label", d => `${d.linea.linea}, ${A.MESES[d.m - 1]}: ${d.hs.length} hitos`)
         .on("mouseenter mousemove", (ev, d) => { if (!A.esTactil()) A.mostrarTip(ev, `<b>${d.linea.codigo} · ${A.MESES[d.m - 1]}</b>${esc(d.linea.linea)}${d.hs.length ? listaTip(d.hs) : "<div>Sin hitos</div>"}`); })
         .on("mouseleave", A.ocultarTip)
-        .on("click", (ev, d) => { A.ocultarTip(); if (d.hs.length) A.abrirLista(`${d.linea.codigo} · ${A.MESES[d.m - 1]}`, d.hs, [d.linea.linea]); })
+        .on("click", (ev, d) => {
+          A.ocultarTip();
+          if (d.hs.length) A.abrirLista(`${d.linea.codigo} · ${A.MESES[d.m - 1]}`, d.hs, [d.linea.linea]);
+          else if (A.esTactil()) { A.mostrarTip(ev, `<b>${d.linea.codigo} · ${A.MESES[d.m - 1]}</b>Sin hitos`); setTimeout(A.ocultarTip, 1600); }
+        })
         .on("keydown", (ev, d) => { if ((ev.key === "Enter" || ev.key === " ") && d.hs.length) { ev.preventDefault(); A.abrirLista(`${d.linea.codigo} · ${A.MESES[d.m - 1]}`, d.hs, [d.linea.linea]); } });
     });
   }

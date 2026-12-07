@@ -88,7 +88,7 @@
     ficha.classed("abierta", false).attr("aria-hidden", "true");
     const habia = estado.seleccion;
     estado.seleccion = null;
-    history.replaceState(null, "", location.pathname + location.search);
+    escribirHash();
     if (habia) V.calendario();
     if (foco && document.contains(foco)) foco.focus({ preventScroll: true });
   }
@@ -99,7 +99,7 @@
     const h = A.hitoPorId.get(id);
     if (!h) return;
     estado.seleccion = id;
-    history.replaceState(null, "", `#${id}`);
+    escribirHash();
     const piezas = A.inicioPiezas(h);
     const festivo = A.festivoPorFecha.get(h.fecha);
     const lineas = h.lineas.map(c => A.lineaPorCodigo.get(c)).filter(Boolean);
@@ -132,7 +132,12 @@
       ${lineas.length ? `<div class="f-seccion"><h4>Líneas estratégicas (${lineas.length})</h4><ul class="f-lineas">${lineas.map(l =>
         `<li><code>${l.codigo}</code><span>${esc(l.linea)}<br><small>${l.proyecto_bp} · ${esc(A.CORTO_BP[l.proyecto_bp])}</small></span></li>`).join("")}</ul></div>` : ""}
       <div class="f-seccion"><h4>Fuente</h4><p class="suave">${esc(h.fuente_norma)}</p>
-        ${h.fuente_url ? `<p><a href="${esc(h.fuente_url)}" target="_blank" rel="noopener noreferrer">Ver fuente ↗</a></p>` : ""}</div>`);
+        ${h.fuente_url ? `<p><a href="${esc(h.fuente_url)}" target="_blank" rel="noopener noreferrer">Ver fuente ↗</a></p>` : ""}</div>
+      <div class="f-seccion f-acciones">
+        <button type="button" class="boton" id="f-compartir">${navigator.share ? "Compartir este hito" : "Copiar enlace a este hito"}</button>
+        <span class="suave" id="f-compartir-ok" aria-live="polite"></span>
+      </div>`);
+    d3.select("#f-compartir").on("click", () => compartir(h));
     abrirPanel();
     V.calendario();
   };
@@ -151,8 +156,78 @@
     abrirPanel();
   };
 
+  async function compartir(h) {
+    const url = location.href;
+    const aviso = d3.select("#f-compartir-ok");
+    try {
+      if (navigator.share) { await navigator.share({ title: h.nombre, text: `${A.rango(h)} · ${h.nombre}`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      aviso.text("Enlace copiado");
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // el usuario cerró el menú de compartir
+      aviso.text(url); // sin portapapeles: queda visible para copiarlo a mano
+    }
+  }
+
+  /* ---------------- Estado en la URL (para compartir vistas filtradas) ---------------- */
+  const PRIORIDADES_INICIALES = "AB";
+  function escribirHash() {
+    const q = new URLSearchParams();
+    if (estado.seleccion) q.set("h", estado.seleccion);
+    const pr = [...estado.prioridades].sort().join("");
+    if (pr !== PRIORIDADES_INICIALES) q.set("p", pr || "-");
+    if (estado.dimensiones.size < A.DIMENSIONES.length) q.set("d", [...estado.dimensiones].join(","));
+    if (estado.bp) q.set("bp", estado.bp);
+    if (estado.linea) q.set("l", estado.linea);
+    if (estado.q) q.set("q", estado.q);
+    const texto = q.toString();
+    history.replaceState(null, "", texto ? `#${texto}` : location.pathname + location.search);
+  }
+  function leerHash() {
+    const crudo = decodeURIComponent(location.hash.slice(1));
+    if (!crudo) return null;
+    if (A.hitoPorId.has(crudo)) return crudo; // enlaces viejos: #INT-07
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (q.has("p")) estado.prioridades = new Set(q.get("p").split("").filter(x => "ABC".includes(x)));
+    if (q.has("d")) {
+      const validas = new Set(A.DIMENSIONES.map(d => d[0]));
+      const ds = q.get("d").split(",").filter(x => validas.has(x));
+      if (ds.length) estado.dimensiones = new Set(ds);
+    }
+    if (q.has("bp") && A.proyectoPorCodigo.has(q.get("bp"))) estado.bp = q.get("bp");
+    if (q.has("l") && A.lineaPorCodigo.has(q.get("l"))) estado.linea = q.get("l");
+    if (q.has("q")) { estado.q = q.get("q"); d3.select("#f-q").property("value", estado.q); }
+    return A.hitoPorId.has(q.get("h")) ? q.get("h") : null;
+  }
+
+  /* ---------------- CSV para comentar ---------------- */
+  function descargarCSV() {
+    const celda = v => {
+      const t = String(v ?? "");
+      return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
+    const cab = ["id", "fecha", "fecha_fin", "dia", "hito", "prioridad", "dimension", "lineas", "proyectos_bp",
+      "piezas_desde", "antelacion_semanas", "canales_sugeridos", "confianza", "fuente",
+      "REVISION_se_mantiene (si/no)", "REVISION_prioridad_propuesta", "REVISION_mensaje_clave",
+      "REVISION_antelacion_semanas", "REVISION_canales", "REVISION_comentarios"];
+    const filas = A.filtrados().map(h => [
+      h.id, h.fecha, h.fecha_fin, h.dia_semana, h.nombre, h.prioridad, A.NOMBRE_DIMENSION[h.dimension] || h.dimension,
+      h.lineas.map(c => `${c} ${A.lineaPorCodigo.get(c).linea}`).join(" | "),
+      [...new Set(h.lineas.map(c => A.lineaPorCodigo.get(c).proyecto_bp))].join(" | "),
+      A.inicioPiezas(h) || "", h.antelacion_semanas ?? "", h.canales.map(c => A.NOMBRE_CANAL[c] || c).join(", "),
+      h.confianza, h.fuente_url || h.fuente_norma, "", "", "", "", "", "",
+    ]);
+    const csv = "﻿" + [cab, ...filas].map(f => f.map(celda).join(";")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "hitos2027_subddhh_revision.csv" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  d3.select("#f-csv").on("click", descargarCSV);
+
   /* ---------------- Ciclo ---------------- */
   function dibujar() {
+    escribirHash();
     sincronizarFiltros();
     V.calendario();
     V.red();
@@ -166,16 +241,16 @@
   V.leyendaMatriz();
   d3.select("#pie-fuente-bp").text(`${D.meta.fuente_proyectos.charAt(0).toLowerCase()}${D.meta.fuente_proyectos.slice(1)} (solo se usan la estructura del Plan de Desarrollo y los productos MGA, sin cifras)`);
   d3.select("#pie-generado").text(`Datos generados el ${A.fechaLarga(D.meta.generado)} de ${D.meta.generado.slice(0, 4)}.`);
+  const inicial = leerHash();
   dibujar();
+  if (inicial) A.abrirFicha(inicial);
 
   let ancho = window.innerWidth;
   let rz;
   window.addEventListener("resize", () => {
     if (window.innerWidth === ancho) return; // el celular cambia el alto al hacer scroll
     ancho = window.innerWidth;
-    clearTimeout(rz); rz = setTimeout(() => { V.red(); V.matriz(); }, 150);
+    clearTimeout(rz); rz = setTimeout(() => { V.calendario(); V.red(); V.matriz(); }, 150);
   });
 
-  const inicial = location.hash.slice(1);
-  if (A.hitoPorId.has(inicial)) A.abrirFicha(inicial);
 })();
