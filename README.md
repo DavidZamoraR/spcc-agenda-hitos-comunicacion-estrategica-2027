@@ -14,7 +14,7 @@ Tablero para revisar con Comunicación Estratégica los hitos 2027 de las 15 lí
 - **Listado y ficha:** la fuente, la justificación, las líneas, la antelación y los canales sugeridos de cada hito. El mensaje clave queda por definir con Comunicación Estratégica.
 - **Bienvenida:** la primera vez sale una ventana que explica las tres prioridades (A ancla, B de línea, C de contexto). Se puede volver a abrir con «¿Cómo leerlo?», y un botón flotante lleva al inicio.
 - **Celular:** el calendario pasa a agenda en lista por mes y la red a un acordeón proyecto › línea › hitos.
-- **Para revisar:** el botón «Excel para comentar» descarga un `.xlsx` con los hitos filtrados, columnas amarillas para comentar (con listas desplegables en «¿Se mantiene?» y «Prioridad propuesta») y una hoja «Cómo usar». Lo arma `js/xlsx.js` en el navegador, sin librerías externas. Los filtros y el hito abierto quedan en la URL (por ejemplo `#l=L17&h=INT-40`) y cada ficha tiene un botón para compartirla.
+- **Para revisar:** el botón «Excel para comentar» descarga un `.xlsx` con los hitos filtrados, columnas amarillas para comentar (con listas desplegables en «¿Se mantiene?», «Rol de la Secretaría» y «Prioridad propuesta») y una hoja «Cómo usar». Lo arma `js/xlsx.js` en el navegador, sin librerías externas. Los filtros y el hito abierto quedan en la URL (por ejemplo `#l=L17&h=INT-40`) y cada ficha tiene un botón para compartirla.
 
 ## Cómo verlo en local
 

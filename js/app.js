@@ -209,7 +209,7 @@
       col("ID", 9), col("Fecha", 11), col("Hasta", 11), col("Día", 10), col("Hito", 46), col("Prioridad", 9),
       col("Dimensión", 15), col("Líneas estratégicas", 44), col("Proyectos BP", 16), col("Piezas desde", 12),
       col("Antelación (semanas)", 11), col("Canales sugeridos", 30), col("Confianza de la fecha", 11), col("Fuente", 36),
-      col("¿Se mantiene?", 12, true), col("Prioridad propuesta", 12, true), col("Mensaje clave propuesto", 40, true),
+      col("¿Se mantiene?", 12, true), col("Rol de la Secretaría", 14, true), col("Prioridad propuesta", 12, true), col("Mensaje clave propuesto", 40, true),
       col("Antelación propuesta (semanas)", 13, true), col("Canales propuestos", 28, true), col("Comentarios", 40, true),
     ];
     const filas = A.filtrados().map(h => [
@@ -217,13 +217,14 @@
       h.lineas.map(c => `${c} ${A.lineaPorCodigo.get(c).linea}`).join("\n"),
       [...new Set(h.lineas.map(c => A.lineaPorCodigo.get(c).proyecto_bp))].join("\n"),
       A.inicioPiezas(h) || "", h.antelacion_semanas ?? "", h.canales.map(c => A.NOMBRE_CANAL[c] || c).join(", "),
-      h.confianza, h.fuente_url || h.fuente_norma, "", "", "", "", "", "",
+      h.confianza, h.fuente_url || h.fuente_norma, "", "", "", "", "", "", "",
     ]);
     const instrucciones = [
       ["Hitos 2027 · Subsecretaría de DDHH y Construcción de Paz · revisión"],
       [""],
       ["1. En la hoja «Hitos» cada fila es una fecha. Las columnas en amarillo son para tus comentarios."],
-      ["2. «¿Se mantiene?» y «Prioridad propuesta» tienen lista desplegable. Deja vacío lo que no cambies."],
+      ["2. «¿Se mantiene?», «Rol de la Secretaría» y «Prioridad propuesta» tienen lista desplegable. Deja vacío lo que no cambies."],
+      ["   Rol: Lidera = la Secretaría hace la campaña · Acompaña = otra entidad lidera y nos sumamos · No participa = solo queda de referencia."],
       ["3. Prioridades: A = fechas ancla (las grandes del año, con campaña propia) · B = fechas de línea · C = fechas de contexto."],
       ["4. «Piezas desde» es la fecha sugerida para empezar a publicar; sale de la antelación de cada prioridad."],
       ["5. Cuando termines, devuelve el archivo con tus comentarios."],
@@ -233,7 +234,8 @@
     ];
     const blob = XLSXMin.libro([
       { nombre: "Hitos", columnas, filas, tabla: true,
-        validaciones: [{ columna: 14, opciones: ["Sí", "No", "Con cambios"] }, { columna: 15, opciones: ["A", "B", "C"] }] },
+        validaciones: [{ columna: 14, opciones: ["Sí", "No", "Con cambios"] }, { columna: 15, opciones: ["Lidera", "Acompaña", "No participa"] },
+          { columna: 16, opciones: ["A", "B", "C"] }] },
       { nombre: "Cómo usar", columnas: [col("", 110)], filas: instrucciones, tabla: false },
     ]);
     const url = URL.createObjectURL(blob);
