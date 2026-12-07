@@ -1,40 +1,11 @@
-/* Arranque: KPIs, filtros, ficha y enlace entre vistas. */
+/* Arranque: filtros, ficha y enlace entre vistas. */
 (function () {
   "use strict";
   const A = window.AG;
   const { D, estado, esc } = A;
   const V = A.vistas;
 
-  /* ---------------- KPIs y tarjetas ---------------- */
-  const nA = D.hitos.filter(h => h.prioridad === "A").length;
-  d3.select("#kpis").html([
-    [D.hitos.length, "fechas con fuente, entre internacionales, nacionales, distritales y de gestión"],
-    [nA, "hitos de prioridad A"],
-    [D.lineas.length, "líneas estratégicas de toda la Secretaría"],
-    [D.proyectos.length, "proyectos de inversión (BP)"],
-  ].map(([n, t]) => `<div><strong>${n}</strong><span>${t}</span></div>`).join(""));
-
-  const conMensaje = D.hitos.filter(h => h.mensaje_clave).length;
-  const estimadas = D.hitos.filter(h => h.confianza === "baja");
-  d3.select("#validar").html(`
-    <div class="tarjeta"><div class="num">${nA}</div><h3>Hitos A</h3>
-      <p>¿Son estas las fechas en las que la Secretaría debe concentrar su comunicación en 2027?</p>
-      <button type="button" id="v-a">Ver solo los A</button></div>
-    <div class="tarjeta"><div class="num">${conMensaje}</div><h3>Mensajes en borrador</h3>
-      <p>Mensaje clave, antelación de piezas (A: 4 semanas, B: 2, C: 1) y canales. Son una propuesta para corregir.</p>
-      <button type="button" id="v-msg">Ir a la tabla</button></div>
-    <div class="tarjeta"><div class="num">${estimadas.length}</div><h3>Fechas por confirmar</h3>
-      <p>Son estimaciones (rayadas en el calendario) que hay que confirmar con quien organiza cada evento.</p>
-      <button type="button" id="v-est">Ver cuáles son</button></div>`);
-  d3.select("#v-a").on("click", () => { estado.prioridades = new Set(["A"]); A.avisar(); irA("#t-cal"); });
-  d3.select("#v-msg").on("click", () => irA("#t-tabla"));
-  d3.select("#v-est").on("click", () => A.abrirLista("Fechas por confirmar", estimadas.slice().sort((a, b) => d3.ascending(a.fecha, b.fecha)), ["Estimaciones con confianza baja"]));
-
-  function irA(sel) {
-    const el = document.querySelector(sel);
-    const barra = document.getElementById("filtros").offsetHeight;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - barra - 16, behavior: "smooth" });
-  }
+  d3.select("#n-lineas").text(D.lineas.length);
 
   /* ---------------- Filtros ---------------- */
   d3.select("#f-prioridad").selectAll("button").data(["A", "B", "C"]).join("button")
@@ -145,14 +116,14 @@
       </div>
       ${esGestion ? `<p class="suave">Hito de gestión: aplica a todas las líneas.${h.franja ? " En el calendario se ve como franja de contexto." : ""}</p>` : `
       <div class="comunicacion">
-        <h4>Mensaje clave <span class="borrador">borrador</span></h4>
-        <p class="mensaje">${h.mensaje_clave ? esc(h.mensaje_clave) : "Sin mensaje todavía."}</p>
+        <h4>Mensaje clave${h.mensaje_clave ? ' <span class="borrador">borrador</span>' : ""}</h4>
+        ${h.mensaje_clave ? `<p class="mensaje">${esc(h.mensaje_clave)}</p>` : '<p class="suave">Por definir con Comunicación Estratégica.</p>'}
         <div class="f-seccion">
           <h4>Piezas desde</h4>
           <p>${piezas ? `${A.fechaLarga(piezas)} <span class="suave">(${h.antelacion_semanas} semana${h.antelacion_semanas > 1 ? "s" : ""} antes)</span>` : "—"}</p>
         </div>
         <div class="f-seccion">
-          <h4>Canales sugeridos</h4>
+          <h4>Canales sugeridos <span class="borrador">borrador</span></h4>
           <div class="chips-canales">${h.canales.map(c => `<span class="etiqueta">${A.NOMBRE_CANAL[c] || c}</span>`).join("")}</div>
         </div>
       </div>`}
@@ -184,7 +155,6 @@
   function dibujar() {
     sincronizarFiltros();
     V.calendario();
-    V.proyectos();
     V.red();
     V.matriz();
     V.tabla();
@@ -194,7 +164,7 @@
   V.patrones();
   V.leyendaCalendario();
   V.leyendaMatriz();
-  d3.select("#pie-fuente-bp").text(`${D.meta.fuente_proyectos} (solo la estructura del Plan de Desarrollo y los productos MGA, sin cifras)`);
+  d3.select("#pie-fuente-bp").text(`${D.meta.fuente_proyectos.charAt(0).toLowerCase()}${D.meta.fuente_proyectos.slice(1)} (solo se usan la estructura del Plan de Desarrollo y los productos MGA, sin cifras)`);
   d3.select("#pie-generado").text(`Datos generados el ${A.fechaLarga(D.meta.generado)} de ${D.meta.generado.slice(0, 4)}.`);
   dibujar();
 

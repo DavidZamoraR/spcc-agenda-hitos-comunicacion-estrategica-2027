@@ -8,11 +8,13 @@
   const RADIO_PRIORIDAD = { A: 6, B: 4.5, C: 3.2 };
   const NOMBRE_PRIORIDAD = { A: "A · alta", B: "B · media", C: "C · contexto" };
   const RAMPA = ["#2c5ea3", "#3f88c9", "#6bb8ea", "#bfe6fb"]; // validada (ordinal, una tinta)
-  const DIMENSIONES = [
+  const TODAS_DIMENSIONES = [
     ["PAZ", "Paz"], ["DDHH", "Derechos humanos"], ["CC", "Cultura ciudadana"],
     ["PREV", "Prevención"], ["CIUDAD", "Ciudad"], ["GESTION", "Gestión"],
   ];
-  const NOMBRE_DIMENSION = Object.fromEntries(DIMENSIONES.concat([["TRANSVERSAL", "Transversal"]]));
+  // Solo las dimensiones que aparecen en los datos exportados.
+  const DIMENSIONES = TODAS_DIMENSIONES.filter(([k]) => D.hitos.some(h => h.dimension === k));
+  const NOMBRE_DIMENSION = Object.fromEntries(TODAS_DIMENSIONES.concat([["TRANSVERSAL", "Transversal"]]));
   const NOMBRE_AMBITO = { internacional: "Internacional", nacional: "Nacional", distrital: "Distrital", gestion: "Gestión" };
   const NOMBRE_CANAL = {
     redes: "Redes sociales", prensa: "Prensa", web: "Web", colegios: "Colegios",

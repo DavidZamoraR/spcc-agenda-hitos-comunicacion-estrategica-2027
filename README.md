@@ -1,16 +1,17 @@
-# Agenda de hitos 2027 · Comunicación estratégica
+# Hitos 2027 · Subsecretaría de Derechos Humanos y Construcción de Paz
 
-Tablero interactivo para validar, con el equipo de comunicación estratégica, la agenda de hitos 2027 de la Secretaría de Paz y Cultura Ciudadana (SPCC) de Santiago de Cali: fechas importantes, líneas estratégicas y proyectos de inversión.
+Tablero para revisar con Comunicación Estratégica los hitos 2027 de las 15 líneas estratégicas de la Subsecretaría de Derechos Humanos y Construcción de Paz (Secretaría de Paz y Cultura Ciudadana, Santiago de Cali).
 
-**Documento de trabajo, borrador para validación.** No es una publicación oficial de la Alcaldía.
+**Borrador de trabajo.** No es una publicación oficial de la Alcaldía.
+
+> Branch `subddhh-hitos-comunicacion-estrategica-2027`: solo la Subsecretaría de DDHH. La versión para toda la Secretaría está en `main`.
 
 ## Qué muestra
 
-- **Calendario anual:** hitos por prioridad (A, B, C), festivos, recesos escolares, Ley de Garantías y empalme. Al elegir un hito se marca su ventana de preparación de piezas.
-- **Proyectos de inversión:** los 7 proyectos BP con su ubicación en el Plan de Desarrollo 2024-2027 y sus productos MGA. No hay cifras de presupuesto.
-- **Red:** proyecto BP → línea estratégica → hito.
-- **Matriz:** carga de hitos por línea y por mes.
-- **Tabla y ficha de cada hito:** fuente, justificación, líneas y la propuesta de comunicación (mensaje clave, antelación y canales), todo en borrador.
+- **Calendario:** hitos por prioridad (A, B, C), festivos, recesos escolares, Ley de Garantías y empalme. Al abrir un hito se marcan las semanas de preparación de piezas.
+- **Hitos por línea y mes:** cuántos hitos le tocan a cada línea cada mes.
+- **Proyectos, líneas y hitos:** proyecto BP → línea → hito.
+- **Listado y ficha:** la fuente, la justificación, las líneas, la antelación y los canales sugeridos de cada hito. El mensaje clave queda por definir con Comunicación Estratégica.
 
 ## Cómo verlo en local
 
@@ -23,7 +24,7 @@ python -m http.server 8765
 
 ## De dónde salen los datos
 
-`datos/agenda.js` se genera con `03_apoyos/agenda_2027/scripts/exportar_sitio.py`, en el repositorio de trabajo del Observatorio. **No se edita a mano.** El exportador solo publica campos de una lista blanca: quita la evidencia interna y no incluye datos personales ni cifras presupuestales. Cada hito enlaza a su fuente pública.
+`datos/agenda.js` se genera con `exportar_sitio.py` desde el repositorio de trabajo del Observatorio (`--subsecretaria "DDHH y Construcción de Paz" --sin-mensajes`). **No se edita a mano.** Solo se publican campos de una lista blanca, sin datos personales ni cifras presupuestales, y cada hito enlaza su fuente pública.
 
 ## Licencias
 

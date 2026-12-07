@@ -1,4 +1,4 @@
-/* Vistas en D3: calendario, proyectos, red, matriz y tabla. */
+/* Vistas en D3: calendario, red, matriz y tabla. */
 (function () {
   "use strict";
   const A = window.AG;
@@ -13,7 +13,9 @@
     "BP-26005453": "Observatorio (OPDC)",
     "BP-26005454": "Tejedores de Paz",
   };
-  const ORDEN_BP = ["BP-26005444", "BP-26005440", "BP-26005441", "BP-26005442", "BP-26005452", "BP-26005454", "BP-26005453"];
+  // Orden fijo; solo quedan los proyectos que vienen en los datos exportados.
+  const ORDEN_BP = ["BP-26005444", "BP-26005440", "BP-26005441", "BP-26005442", "BP-26005452", "BP-26005454", "BP-26005453"]
+    .filter(c => A.proyectoPorCodigo.has(c));
   A.CORTO_BP = CORTO_BP;
   A.ORDEN_BP = ORDEN_BP;
   const lineasOrdenadas = () => ORDEN_BP.flatMap(bp => D.lineas.filter(l => l.proyecto_bp === bp));
@@ -160,32 +162,6 @@
     A.abrirLista(A.fechaLarga(d.s), d.hitos, contexto);
   }
 
-  /* ---------------- Proyectos ---------------- */
-  function proyectos() {
-    const sinBp = D.hitos.filter(h => estado.prioridades.has(h.prioridad) && estado.dimensiones.has(h.dimension));
-    const datos = ORDEN_BP.map(c => {
-      const p = A.proyectoPorCodigo.get(c);
-      const ls = A.lineasDeBp(c);
-      return { ...p, nLineas: ls.length, nHitos: sinBp.filter(h => h.lineas.some(x => ls.includes(x))).length };
-    });
-    const b = d3.select("#proyectos").selectAll("button.proyecto").data(datos, d => d.codigo).join(enter => {
-      const e = enter.append("button").attr("type", "button").attr("class", "proyecto");
-      e.append("span").attr("class", "codigo");
-      e.append("span").attr("class", "nombre");
-      e.append("span").attr("class", "ruta");
-      e.append("ul").attr("class", "productos");
-      e.append("span").attr("class", "conteo");
-      e.on("click", (ev, d) => { estado.bp = estado.bp === d.codigo ? "" : d.codigo; estado.linea = ""; A.avisar(); });
-      return e;
-    });
-    b.attr("aria-pressed", d => String(estado.bp === d.codigo));
-    b.select(".codigo").text(d => `${d.codigo} · BPIN ${d.bpin}`);
-    b.select(".nombre").text(d => CORTO_BP[d.codigo]).attr("title", d => d.nombre);
-    b.select(".ruta").text(d => `${d.proposito} › ${d.reto} › ${d.programa}`);
-    b.select(".productos").selectAll("li").data(d => d.productos_mga).join("li").text(t => t.replace(/^\d+\s+/, ""));
-    b.select(".conteo").html(d => `<span><b>${d.nLineas}</b> línea${d.nLineas === 1 ? "" : "s"}</span><span><b>${d.nHitos}</b> hitos (${[...estado.prioridades].sort().join("+") || "—"})</span>`);
-  }
-
   /* ---------------- Red BP → línea → hito ---------------- */
   function red() {
     const cont = d3.select("#red");
@@ -323,7 +299,11 @@
       return [new Set([...ls].map(c => A.lineaPorCodigo.get(c).proyecto_bp)), ls, new Set([h.id])];
     }
     const tactil = A.esTactil();
-    nb.on("mouseenter", (ev, d) => { if (tactil) return; resaltar(...desdeBp(d.codigo)); A.mostrarTip(ev, `<b>${d.codigo}</b>${esc(A.proyectoPorCodigo.get(d.codigo).nombre)}`); })
+    function tipProyecto(c) {
+      const p = A.proyectoPorCodigo.get(c);
+      return `<b>${p.codigo} · BPIN ${p.bpin}</b>${esc(p.nombre)}<div style="margin-top:4px;color:#56658a">${esc(p.programa)}</div><ul>${p.productos_mga.map(x => `<li>▸ ${esc(x.replace(/^\d+\s+/, ""))}</li>`).join("")}</ul>`;
+    }
+    nb.on("mouseenter", (ev, d) => { if (tactil) return; resaltar(...desdeBp(d.codigo)); A.mostrarTip(ev, tipProyecto(d.codigo)); })
       .on("mouseleave", limpiar)
       .on("click", (ev, d) => { estado.bp = estado.bp === d.codigo ? "" : d.codigo; estado.linea = ""; A.avisar(); });
     nl.on("mouseenter", (ev, d) => { if (tactil) return; resaltar(...desdeLinea(d.codigo)); A.mostrarTip(ev, `<b>${d.codigo} · ${d.proyecto_bp}</b>${esc(d.linea)}<div>${A.NOMBRE_DIMENSION[d.dimension] || d.dimension} · ${esc(d.tipo)}</div>`); })
@@ -427,7 +407,7 @@
       return `<td class="fecha" data-col="Fecha">${h.fecha_fin ? `${A.fechaCorta(h.fecha)} → ${A.fechaCorta(h.fecha_fin)}` : A.fechaCorta(h.fecha)}</td>
         <td data-col="Hito">${esc(h.nombre)} ${h.sensible ? '<span class="etiqueta sensible">sensible</span>' : ""}</td>
         <td data-col="Prioridad"><span class="prio prio-${h.prioridad}">${h.prioridad}</span></td>
-        <td class="mensaje" data-col="Mensaje">${h.mensaje_clave ? esc(h.mensaje_clave) : "—"}</td>
+        <td class="lineas-celda" data-col="Líneas">${h.lineas.join(" ")}</td>
         <td class="fecha" data-col="Piezas desde">${piezas ? A.fechaCorta(piezas) : "—"}</td>
         <td data-col="Confianza"><span class="conf conf-${h.confianza}">${h.confianza}</span></td>`;
     });
@@ -436,5 +416,5 @@
       .on("keydown", (ev, d) => { if (ev.key === "Enter") A.abrirFicha(d.id); });
   }
 
-  A.vistas = { patrones, leyendaCalendario, leyendaMatriz, calendario, proyectos, red, matriz, tabla };
+  A.vistas = { patrones, leyendaCalendario, leyendaMatriz, calendario, red, matriz, tabla };
 })();
