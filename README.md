@@ -8,7 +8,7 @@ Tablero para revisar con Comunicación Estratégica los hitos 2027 de las 15 lí
 
 ## Qué muestra
 
-- **Calendario:** hitos por prioridad (A, B, C), festivos, recesos escolares, Ley de Garantías y empalme. Al abrir un hito se marcan las semanas de preparación de piezas.
+- **Calendario:** hitos por prioridad (A, B, C), festivos, Ley de Garantías y empalme. Al abrir un hito se marcan las semanas de preparación de piezas.
 - **Hitos por línea y mes:** cuántos hitos le tocan a cada línea cada mes.
 - **Proyectos, líneas y hitos:** proyecto BP → línea → hito.
 - **Listado y ficha:** la fuente, la justificación, las líneas, la antelación y los canales sugeridos de cada hito. El mensaje clave queda por definir con Comunicación Estratégica.

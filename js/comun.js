@@ -3,6 +3,8 @@
   "use strict";
 
   const D = window.AGENDA;
+  // En esta versión no se muestran los recesos escolares (decisión del 2026-12-07: generaban ruido).
+  D.franjas = D.franjas.filter(f => f.tipo !== "escolar");
 
   const COLOR_PRIORIDAD = { A: "#fcc710", B: "#4fb3e6", C: "#8fa0c4" };
   const RADIO_PRIORIDAD = { A: 6, B: 4.5, C: 3.2 };

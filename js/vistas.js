@@ -30,10 +30,7 @@
     if (document.getElementById("defs-agenda")) return;
     const svg = d3.select("body").append("svg").attr("id", "defs-agenda").attr("width", 0).attr("height", 0)
       .style("position", "absolute").attr("aria-hidden", "true");
-    const defs = svg.append("defs");
-    defs.append("pattern").attr("id", "trama-escolar").attr("width", 6).attr("height", 6)
-      .attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
-      .append("rect").attr("width", 2).attr("height", 6).attr("fill", "rgba(255,255,255,0.16)");
+    svg.append("defs");
   }
 
   /* ---------------- Leyenda del calendario ---------------- */
@@ -45,7 +42,6 @@
       ["", `<svg width="16" height="16"><circle cx="8" cy="8" r="4.5" fill="${A.COLOR_PRIORIDAD.B}" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg>`, "Fecha estimada"],
       ["", `<svg width="26" height="10"><rect y="3" width="26" height="4" rx="2" fill="${A.COLOR_PRIORIDAD.A}"/></svg>`, "Hito de varios días"],
       ["", `<svg width="18" height="18"><circle cx="9" cy="9" r="7.5" fill="none" stroke="rgba(255,255,255,.55)"/></svg>`, "Festivo"],
-      ["", `<svg width="18" height="18"><rect width="18" height="18" rx="3" fill="url(#trama-escolar)"/><rect width="18" height="18" rx="3" fill="none" stroke="rgba(255,255,255,.2)"/></svg>`, "Receso escolar"],
       ["", `<svg width="26" height="10"><rect y="3" width="26" height="3" rx="1.5" fill="#ff8a70"/></svg>`, "Ley de Garantías"],
       ["", `<svg width="26" height="10"><rect y="3" width="26" height="3" rx="1.5" fill="#b9c9e8"/></svg>`, "Empalme"],
       ["", `<svg width="18" height="18"><rect x="1" y="1" width="16" height="16" rx="3" fill="none" stroke="#fcc710" stroke-width="1.5" stroke-dasharray="3 2"/></svg>`, "Preparación de piezas del hito elegido"],
@@ -102,7 +98,6 @@
       const g = d3.select(this).selectAll("g.dia").data(dm.dias, d => d.s).join(enter => {
         const e = enter.append("g").attr("class", "dia");
         e.append("rect").attr("class", "fondo-dia").attr("width", CS).attr("height", CS).attr("rx", 5);
-        e.append("rect").attr("class", "trama").attr("width", CS).attr("height", CS).attr("rx", 5).attr("fill", "url(#trama-escolar)");
         e.append("rect").attr("class", "barra-franja").attr("x", 3).attr("y", 1).attr("width", CS - 6).attr("height", 3).attr("rx", 1.5);
         e.append("circle").attr("class", "anillo-festivo").attr("cx", 10).attr("cy", 13).attr("r", 7.5);
         e.append("text").attr("class", "num").attr("x", 10).attr("y", 17).attr("text-anchor", "middle");
@@ -118,9 +113,8 @@
         .attr("aria-label", d => `${A.fechaLarga(d.s)}${d.festivo ? ", festivo" : ""}: ${d.hitos.length} hitos`);
       g.select("text.num").text(d => d.d);
       g.select("circle.anillo-festivo").attr("display", d => d.festivo ? null : "none");
-      g.select("rect.trama").attr("display", d => d.franjas.some(f => f.tipo === "escolar") ? null : "none");
       g.select("rect.barra-franja")
-        .attr("display", d => d.franjas.some(f => f.tipo !== "escolar") ? null : "none")
+        .attr("display", d => d.franjas.length ? null : "none")
         .attr("fill", d => d.franjas.some(f => f.tipo === "electoral") ? "#ff8a70" : "#b9c9e8");
       g.select("rect.preparacion").attr("display", d => sel && prepIni && prepIni <= d.s && d.s < sel.fecha ? null : "none");
       g.select("rect.seleccion").attr("display", d => sel && A.cubre(sel, d.s) ? null : "none");
@@ -166,8 +160,8 @@
       return {
         m,
         hitos: hitos.filter(h => !h.franja && h.fecha.slice(5, 7) === mm),
-        contexto: D.franjas.filter(f => f.tipo !== "escolar" || f.id).filter(f => f.inicio <= fin && f.fin >= ini)
-          .map(f => `${f.tipo === "electoral" ? "Ley de Garantías" : f.tipo === "empalme" ? "Empalme" : "Receso escolar"}: ${A.fechaCorta(f.inicio)} a ${A.fechaCorta(f.fin)}`),
+        contexto: D.franjas.filter(f => f.inicio <= fin && f.fin >= ini)
+          .map(f => `${f.tipo === "electoral" ? "Ley de Garantías" : "Empalme"}: ${A.fechaCorta(f.inicio)} a ${A.fechaCorta(f.fin)}`),
       };
     });
     const mes = cont.selectAll(".agenda-mes").data(meses, d => d.m).join(enter => {
